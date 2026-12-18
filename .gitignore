@@ -4,6 +4,10 @@
 # But not these
 !.gitignore
 !README.md
+!Brewfile
+!bootstrap.sh
+!/shell/
+!/ghostty/
 !/aerospace/
 !/nvim/
 !/rio/

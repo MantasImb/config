@@ -1,0 +1,13 @@
+font-size = 14
+font-family = 0xProto Nerd Font Mono
+
+background-image = ~/.config/ghostty/fortune.jpeg
+background-image-fit = stretch
+
+cursor-color = #ffb060
+
+macos-titlebar-style = hidden
+
+window-padding-y = 12,0
+
+theme = Catppuccin Mocha
