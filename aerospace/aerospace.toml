@@ -1,3 +1,12 @@
+config-version = 2
+
+# Keep workspaces available even when they have no windows.
+persistent-workspaces = [
+    '1', '2', '3', '4', '5', '6', '7', '8', '9',
+    'A', 'B', 'C', 'D', 'E', 'F', 'G', 'I', 'M', 'N', 'O',
+    'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
+]
+
 # You can use it to add commands that run after login to macOS user session.
 # 'start-at-login' needs to be 'true' for 'after-login-command' to work
 # Available commands: https://nikitabobko.github.io/AeroSpace/commands
@@ -39,29 +48,14 @@ on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 exec-on-workspace-change = ['/bin/sh', '-c', '''
     export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
     case "$AEROSPACE_FOCUSED_WORKSPACE" in
+        A) app=com.apple.ActivityMonitor ;;
         C) app=com.openai.codex ;;
+        F) app=com.foxit-software.Foxit.PDF.Reader ;;
+        N) app=com.mitchellh.ghostty ;;
+        S) app=com.spotify.client ;;
         W) app=net.whatsapp.WhatsApp ;;
         Y) app=com.apple.Safari.WebApp.C581B17A-9166-4138-8F21-144426E3FEAE ;;
         Z) app=app.zen-browser.zen ;;
-        N)
-            # A Ghostty shell alone doesn't mean Neovim is open.
-            titles=$(aerospace list-windows --monitor all --app-bundle-id com.mitchellh.ghostty --format '%{window-title}') || exit 1
-            if printf '%s\n' "$titles" | grep -Eiq '(^|[^[:alnum:]])(nvim|neovim)([^[:alnum:]]|$)'; then
-                exit 0
-            fi
-            # Prefer an attached editor, then reconnect to a detached one.
-            session=$(tmux list-panes -a -F '#{session_attached} #{session_id} #{pane_current_command}' 2>/dev/null |
-                awk '$3 == "nvim" {
-                    if ($1 > 0) { id="attached"; exit }
-                    id=$2
-                } END { print id }')
-            case "$session" in
-                attached) exit 0 ;;
-                "") open -na Ghostty --args --title=Neovim -e /bin/zsh -lic 'exec nvim' ;;
-                *) open -na Ghostty --args -e "$(command -v tmux)" attach-session -t "$session" ;;
-            esac
-            exit $?
-            ;;
         *) exit 0 ;;
     esac
     count=$(aerospace list-windows --monitor all --app-bundle-id "$app" --count) || exit 1
@@ -244,6 +238,10 @@ shift-down = ['volume set 0', 'mode main']
 
 # Automatically place newly detected windows on their app's workspace.
 # Finder, VLC, and Pages are intentionally left without assignment rules.
+[[on-window-detected]]
+if.app-id = 'com.apple.ActivityMonitor'
+run = 'move-node-to-workspace A'
+
 [[on-window-detected]]
 if.app-id = 'com.openai.codex'
 run = 'move-node-to-workspace C'
